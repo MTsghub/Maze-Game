@@ -1,1 +1,1 @@
-# Maze-Game
+# application.Maze-Game
