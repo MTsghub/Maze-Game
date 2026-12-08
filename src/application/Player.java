@@ -5,18 +5,15 @@ import javafx.scene.shape.Circle;
 
 /**
  * The player character: where it is on the maze grid and the circle drawn for it.
- *
  * Grid coordinates (gridX, gridY) are tile positions, not pixels.
  * gridX = column, gridY = row, matching the team convention maze[y][x].
- *
- * Owner: William Duran
  */
 public class Player {
 
-    private final int tileSize;   // pixels per tile
-    private int gridX;            // current column
-    private int gridY;            // current row
-    private Circle shape;         // what gets drawn on screen
+    private final int tileSize;   
+    private int gridX;            
+    private int gridY;            
+    private Circle shape;        
 
     public Player(int startX, int startY, int tileSize) {
         this.gridX = startX;
@@ -25,7 +22,7 @@ public class Player {
         createPlayer();
     }
 
-    /** Creates the visual character (a blue circle) and places it on its start tile. */
+    /** Creates the visual character and places it on its start tile. */
     public Circle createPlayer() {
         shape = new Circle(tileSize * 0.35);
         shape.setFill(Color.web("#2563EB"));
@@ -33,7 +30,7 @@ public class Player {
         return shape;
     }
 
-    /** Moves the circle on screen to match gridX / gridY, centred in its tile. */
+    /** Moves the circle on screen to match gridX / gridY. */
     public void updatePlayerPosition() {
         shape.setCenterX(gridX * tileSize + tileSize / 2.0);
         shape.setCenterY(gridY * tileSize + tileSize / 2.0);

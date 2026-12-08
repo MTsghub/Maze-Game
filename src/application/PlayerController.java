@@ -5,40 +5,23 @@ import javafx.scene.input.KeyEvent;
 /**
  * Handles keyboard input, moves the player one tile at a time,
  * blocks moves into walls or off the grid, and detects reaching the exit.
- *
- * Depends on Pedro's Maze class only through:
- *   isWall(x, y), getStartX(), getStartY(), getExitX(), getExitY()
- * Depends on Mohamed's code only through the onWin callback passed in.
- *
- * Owner: William Duran
  */
 public class PlayerController {
 
-    /** Maze is 21 x 21 tiles. Replace with maze.getWidth()/getHeight() if Pedro adds them. */
     public static final int MAZE_SIZE = 21;
 
     private final Maze maze;
     private final Player player;
-    private final Runnable onWin;   // what to do when the player wins (e.g. show win screen)
+    private final Runnable onWin;  
     private boolean gameOver = false;
 
-    /**
-     * @param maze   Pedro's maze object
-     * @param player the player created for this game
-     * @param onWin  code to run once when the exit is reached,
-     *               e.g. () -> showWinScreen(primaryStage)
-     */
     public PlayerController(Maze maze, Player player, Runnable onWin) {
         this.maze = maze;
         this.player = player;
         this.onWin = onWin;
     }
 
-    /**
-     * Processes keyboard input. Attach it to the game scene:
-     *   scene.setOnKeyPressed(controller::handleKeyPress);
-     * Supports arrow keys and WASD.
-     */
+    /** Processes keyboard input. Attach it to the game scene:*/
     public void handleKeyPress(KeyEvent event) {
         if (gameOver) {
             return;
@@ -62,21 +45,17 @@ public class PlayerController {
                 movePlayer(1, 0);
                 break;
             default:
-                return;            // not a movement key: leave it for other handlers
+                return;            
         }
-        event.consume();           // stop buttons from also reacting to the arrow key
+        event.consume();         
     }
 
-    /**
-     * Tries to move the player by (dx, dy) tiles. Only moves if the target tile is valid.
-     * dx: -1 left, +1 right.  dy: -1 up, +1 down.
-     */
     public void movePlayer(int dx, int dy) {
         int newX = player.getGridX() + dx;
         int newY = player.getGridY() + dy;
 
         if (isValidMove(newX, newY)) {
-            player.setPosition(newX, newY);   // also calls updatePlayerPosition()
+            player.setPosition(newX, newY);  
             if (checkWin()) {
                 gameOver = true;
                 if (onWin != null) {
@@ -97,7 +76,6 @@ public class PlayerController {
         return !maze.isWall(x, y);
     }
 
-    /** True if the player is standing on the exit tile. */
     public boolean checkWin() {
         return player.getGridX() == maze.getExitX()
             && player.getGridY() == maze.getExitY();
