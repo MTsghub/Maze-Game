@@ -1,17 +1,27 @@
 package application;
 
 import javafx.application.Application;
-import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.geometry.Pos;
+import javafx.stage.Stage;
 
 public class Main extends Application {
 
+    private int currentLevel = 1;
+
+    private Pane gamePane;
+    private Label levelLabel;
+    private PlayerController controller;
+    private Stage primaryStage;
+    private Scene gameScene;
+
     @Override
     public void start(Stage primaryStage) {
+        this.primaryStage = primaryStage;
         showMainMenu(primaryStage);
         primaryStage.show();
     }
@@ -20,48 +30,40 @@ public class Main extends Application {
     public void showMainMenu(Stage primaryStage) {
         primaryStage.setTitle("Maze Game");
 
-        // Title Formatting
         Label title = new Label("M A Z E");
         title.setStyle(
                 "-fx-font-size: 48px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: white;"
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: white;"
         );
 
-        // subtitle formatting
         Label subtitle = new Label("Find your way out.");
         subtitle.setStyle(
                 "-fx-font-size: 16px;" +
-                        "-fx-text-fill: #94a3b8;"
+                "-fx-text-fill: #94a3b8;"
         );
 
-        // Buttons
         Button startGame = new Button("START GAME");
         styleButton(startGame);
 
-        // Instructions:
         Label instructions = new Label("Use arrow keys to navigate");
         instructions.setStyle(
                 "-fx-font-size: 12px;" +
-                        "-fx-text-fill: #64748b;"
+                "-fx-text-fill: #64748b;"
         );
 
-        // add all to the VBox container
         VBox root = new VBox();
         root.getChildren().addAll(
                 title, subtitle, startGame, instructions
         );
 
-        // Make everything be aligned and formated
         root.setAlignment(Pos.CENTER);
         root.setSpacing(25);
         root.setStyle("-fx-background-color: #10141e;");
 
-        // Size and display
         Scene scene = new Scene(root, 600, 600);
         primaryStage.setScene(scene);
 
-        // When button pressed
         startGame.setOnAction(e -> {
             startGame(primaryStage);
         });
@@ -69,25 +71,80 @@ public class Main extends Application {
 
     // Gameplay Screen
     public void startGame(Stage primaryStage) {
-        primaryStage.setTitle("Maze Game - Playing");
+        currentLevel = 1;
 
-        // create a new label
-        Label label = new Label("Game Started");
-        label.setStyle(
-                "-fx-font-size: 28px;" +
-                        "-fx-text-fill: white;"
+        gamePane = new Pane();
+
+        double mazeSize = Maze.SIZE * Maze.TILE_SIZE;
+
+        gamePane.setPrefSize(mazeSize, mazeSize);
+        gamePane.setMinSize(mazeSize, mazeSize);
+        gamePane.setMaxSize(mazeSize, mazeSize);
+        gamePane.setFocusTraversable(true);
+
+        levelLabel = new Label("LEVEL 1");
+
+        levelLabel.setStyle(
+                "-fx-font-size: 24px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: white;"
         );
 
         VBox root = new VBox();
-        root.getChildren().add(label);
+        root.getChildren().addAll(levelLabel, gamePane);
+
         root.setAlignment(Pos.CENTER);
-        root.setSpacing(20);
+        root.setSpacing(15);
         root.setStyle("-fx-background-color: #10141e;");
 
-        Scene scene = new Scene(root, 600, 600);
-        primaryStage.setScene(scene);
+        gameScene = new Scene(root, 600, mazeSize + 60);
 
-        // Maze and player will be integrated here.
+        // Keyboard controls
+        gameScene.setOnKeyPressed(event -> {
+            if (controller != null) {
+                controller.handleKeyPress(event);
+            }
+        });
+
+        primaryStage.setTitle("Maze Game - Playing");
+        primaryStage.setScene(gameScene);
+
+        loadLevel();
+
+        gamePane.requestFocus();
+    }
+
+    // Generate and load a level
+    private void loadLevel() {
+        levelLabel.setText("LEVEL " + currentLevel);
+
+        gamePane.getChildren().clear();
+
+        Maze maze = new Maze(currentLevel);
+        maze.drawMaze(gamePane);
+
+        Player player = new Player(
+                maze.getStartX(),
+                maze.getStartY(),
+                Maze.TILE_SIZE
+        );
+
+        gamePane.getChildren().add(player.getShape());
+
+        controller = new PlayerController(
+                maze,
+                player,
+                () -> {
+                    if (currentLevel < 3) {
+                        currentLevel++;
+                        loadLevel();
+                    } else {
+                        showWinScreen(primaryStage);
+                    }
+                }
+        );
+
+        gamePane.requestFocus();
     }
 
     // Winning Screen
@@ -97,14 +154,14 @@ public class Main extends Application {
         Label title = new Label("YOU WIN!");
         title.setStyle(
                 "-fx-font-size: 48px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: #34d399;"
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: #34d399;"
         );
 
-        Label subtitle = new Label("You escaped the maze.");
+        Label subtitle = new Label("You escaped all three mazes!");
         subtitle.setStyle(
                 "-fx-font-size: 16px;" +
-                        "-fx-text-fill: #94a3b8;"
+                "-fx-text-fill: #94a3b8;"
         );
 
         Button playAgain = new Button("PLAY AGAIN");
@@ -138,19 +195,19 @@ public class Main extends Application {
     public void styleButton(Button button) {
         String normalStyle =
                 "-fx-background-color: #2563eb;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8px;" +
-                        "-fx-cursor: hand;";
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-background-radius: 8px;" +
+                "-fx-cursor: hand;";
 
         String hoverStyle =
                 "-fx-background-color: #1d4ed8;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8px;" +
-                        "-fx-cursor: hand;";
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-background-radius: 8px;" +
+                "-fx-cursor: hand;";
 
         button.setPrefSize(220, 50);
         button.setStyle(normalStyle);
